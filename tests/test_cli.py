@@ -18,6 +18,8 @@ def test_cli_render_svg(tmp_path: Path) -> None:
 
 
 def test_cli_render_png(tmp_path: Path) -> None:
+    pytest.importorskip("resvg")
+
     output = tmp_path / "prisma.png"
     exit_code = main(
         [
