@@ -1,6 +1,27 @@
 from pathlib import Path
 
-from prismaflow.cli import main
+import pytest
+
+from prismaflow.cli import _infer_format, main
+
+
+@pytest.mark.parametrize(
+    ("output", "expected"),
+    [
+        (None, "svg"),
+        ("diagram.svg", "svg"),
+        ("diagram.html", "html"),
+        ("diagram.mmd", "mermaid"),
+        ("diagram.yml", "yaml"),
+        ("diagram.yaml", "yaml"),
+        ("diagram.png", "png"),
+        ("diagram.json", "json"),
+        ("diagram.PNG", "png"),
+        ("diagram.unknown", "svg"),
+    ],
+)
+def test_infer_format(output: str | None, expected: str) -> None:
+    assert _infer_format(output) == expected
 
 
 def test_cli_validate_passes(capsys) -> None:  # type: ignore[no-untyped-def]
