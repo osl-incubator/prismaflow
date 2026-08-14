@@ -26,3 +26,23 @@ def test_repr_mimebundle_respects_frontend_filters() -> None:
 
     assert flow._repr_mimebundle_(include={"text/plain"}) == ({}, {})
     assert flow._repr_mimebundle_(exclude={"image/svg+xml"}) == ({}, {})
+
+
+
+def test_repr_mimebundle_keeps_svg_when_filters_allow_it() -> None:
+    flow = PrismaFlow.from_json("examples/basic_new_review.json")
+
+    included_data, included_metadata = flow._repr_mimebundle_(
+        include={"image/svg+xml"}
+    )
+    excluded_data, excluded_metadata = flow._repr_mimebundle_(
+        exclude={"text/plain"}
+    )
+
+    assert included_metadata == {}
+    assert set(included_data) == {"image/svg+xml"}
+    assert included_data["image/svg+xml"].startswith('<?xml version="1.0"')
+
+    assert excluded_metadata == {}
+    assert set(excluded_data) == {"image/svg+xml"}
+    assert excluded_data["image/svg+xml"].startswith('<?xml version="1.0"')
